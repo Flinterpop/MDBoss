@@ -187,6 +187,101 @@
     }, { passive: true });
   })();
 </script>
+<script>
+  // Click bridge: tell the host which word was clicked, so it can show the
+  // same word in the Markdown source.  The page has no record of which source
+  // line an element came from, so the message carries the word and the text
+  // around it, and the host finds that in the source (app/PreviewClick.cpp).
+  //
+  //   "click:" ratio U+001F word U+001F before U+001F after
+  //
+  // isWord() is the rule PreviewClick.cpp's is_word_char() applies to the
+  // source, and the two must change together or clicks miss: ASCII letters
+  // and digits, and everything from U+00C0 up except the multiplication and
+  // division signs, General Punctuation and CJK punctuation.  Its last line
+  // is PreviewClick.h's kPreviewWordRuleJs, which a test looks for here.
+  // Written with numbers, not character escapes, so that no tool that reads
+  // escapes can turn this file's ASCII into something else.  A click on a
+  // link, or one that ends a drag selecting text, is not reported.
+  (function () {
+    if (!(window.chrome && window.chrome.webview)) { return; }
+    var SEP = String.fromCharCode(31);
+    var SPAN = 160;
+    function isWord(text, i) {
+      var c = text.charCodeAt(i);
+      if (c < 128) {
+        return (c >= 48 && c <= 57) || (c >= 65 && c <= 90) ||
+               (c >= 97 && c <= 122);
+      }
+      return c >= 0xC0 && c !== 0xD7 && c !== 0xF7 && !(c >= 0x2000 && c <= 0x206F) && !(c >= 0x3000 && c <= 0x303F);
+    }
+    // Control characters would be mistaken for the separator.
+    function clean(text) {
+      var out = "";
+      for (var i = 0; i < text.length; i++) {
+        out += text.charCodeAt(i) < 32 ? " " : text.charAt(i);
+      }
+      return out;
+    }
+    function wordAt(text, at) {
+      var s = at, e = at;
+      while (s > 0 && isWord(text, s - 1)) { s--; }
+      while (e < text.length && isWord(text, e)) { e++; }
+      return { start: s, end: e };
+    }
+    // The word under the caret, else the nearest one before it in the same
+    // run of text, else the nearest after: a click past the end of a line
+    // still means that line.
+    function nearestWord(text, at) {
+      var w = wordAt(text, at);
+      var i = at;
+      while (w.end === w.start && i > 0) { i--; w = wordAt(text, i); }
+      i = at;
+      while (w.end === w.start && i < text.length) { i++; w = wordAt(text, i); }
+      return w;
+    }
+    function report(ev) {
+      if (ev.button !== 0 || ev.detail > 1) { return; }
+      var target = ev.target;
+      if (target && target.closest &&
+          target.closest("a, summary, input, button")) { return; }
+      var selection = window.getSelection();
+      if (selection && !selection.isCollapsed) { return; }
+      var article = document.querySelector(".markdown-body");
+      var caret = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+      if (!article || !caret) { return; }
+      var node = caret.startContainer;
+      if (node.nodeType !== 3 || !article.contains(node)) { return; }
+      var w = nearestWord(node.data, caret.startOffset);
+      if (w.end === w.start) { return; }
+
+      var lead = document.createRange();
+      lead.setStart(article, 0);
+      lead.setEnd(node, w.start);
+      var before = lead.toString();
+      var tail = document.createRange();
+      tail.setStart(node, w.end);
+      tail.setEnd(article, article.childNodes.length);
+      var after = tail.toString();
+      var total = before.length + (w.end - w.start) + after.length;
+      var ratio = total > 0 ? before.length / total : 0;
+      // Cut to whole words: half a word at the far end would only mislead.
+      if (before.length > SPAN) {
+        before = before.slice(-SPAN).replace(/^\S*\s/, "");
+      }
+      if (after.length > SPAN) {
+        after = after.slice(0, SPAN).replace(/\s\S*$/, "");
+      }
+      window.chrome.webview.postMessage(
+        "click:" + ratio.toFixed(4) + SEP +
+        node.data.slice(w.start, w.end) + SEP +
+        clean(before) + SEP + clean(after));
+    }
+    document.addEventListener("click", function (ev) {
+      try { report(ev); } catch (e) { /* never let the bridge break the page */ }
+    });
+  })();
+</script>
 <script src="@@MDBOSS_MERMAID_JS@@"></script>
 <script>
   (function () {

@@ -17,6 +17,7 @@ add_executable(MDBoss WIN32
     HelpDialog.cpp
     InternalNotes.cpp
     LinkTarget.cpp
+    PreviewClick.cpp
     TechNotes.cpp
     InternalDialogs.cpp
     FileAssoc.cpp

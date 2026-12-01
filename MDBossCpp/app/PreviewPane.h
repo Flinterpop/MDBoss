@@ -49,6 +49,16 @@ public:
         on_scrolled_ = std::move(handler);
     }
 
+    // Called on the UI thread when a word in the preview is clicked, with
+    // the page's "click:" message less that prefix, as UTF-8.  It is text out
+    // of a rendered document, so it is handed over unread: the host gives it
+    // to parse_preview_click() (PreviewClick.h), which is where it is checked
+    // and where a test can reach.  MD Boss sets no handler.
+    void set_on_source_click(std::function<void(const std::string&)> handler)
+    {
+        on_source_click_ = std::move(handler);
+    }
+
     // Called when a link to a local MARKDOWN document is clicked, with its
     // path.  The navigation is cancelled first, so the preview never leaves
     // the page it is showing.
@@ -132,6 +142,7 @@ private:
     Microsoft::WRL::ComPtr<ICoreWebView2> webview_;
 
     std::function<void(double)> on_scrolled_;
+    std::function<void(const std::string&)> on_source_click_;
     std::function<void(const std::string&)> on_open_document_;
     std::function<void()> on_page_loaded_;
     std::string pending_html_;

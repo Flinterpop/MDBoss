@@ -20,6 +20,7 @@ add_executable(mdrender_tests
     test_internalnotes.cpp
     test_technotes.cpp
     test_linktarget.cpp
+    test_previewclick.cpp
     test_appidentity.cpp
     AssertToStderr.cpp
     ../app/AppIdentity.cpp
@@ -28,6 +29,7 @@ add_executable(mdrender_tests
     ../app/InternalNotes.cpp
     ../app/TechNotes.cpp
     ../app/LinkTarget.cpp
+    ../app/PreviewClick.cpp
     ../app/PathUtf8.cpp
     ../app/FileAssoc.cpp
     ../app/Templates.cpp

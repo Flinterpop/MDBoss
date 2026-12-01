@@ -499,7 +499,7 @@ void PreviewPane::install_scroll_bridge()
         Callback<ICoreWebView2WebMessageReceivedEventHandler>(
             [this](ICoreWebView2*,
                    ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT {
-                if (args == nullptr || !on_scrolled_) {
+                if (args == nullptr) {
                     return S_OK;
                 }
                 LPWSTR raw = nullptr;
@@ -510,7 +510,14 @@ void PreviewPane::install_scroll_bridge()
                 const std::wstring message(raw);
                 CoTaskMemFree(raw);
                 if (message.rfind(L"scroll:", 0) == 0) {
-                    on_scrolled_(_wtof(message.substr(7).c_str()));
+                    if (on_scrolled_) {
+                        on_scrolled_(_wtof(message.substr(7).c_str()));
+                    }
+                } else if (message.rfind(L"click:", 0) == 0) {
+                    // Handed over unread; see set_on_source_click().
+                    if (on_source_click_) {
+                        on_source_click_(narrow(message.substr(6)));
+                    }
                 }
                 return S_OK;
             })
