@@ -5,7 +5,9 @@
 [![Downloads](https://img.shields.io/github/downloads/Flinterpop/MDBoss/total)](https://github.com/Flinterpop/MDBoss/releases)
 [![License: MIT](https://img.shields.io/github/license/Flinterpop/MDBoss)](LICENSE)
 
-*Last updated: 17 Aug 2026*
+*Last updated: 4 Dec 2026*
+
+> **MD Boss is retired (4 Dec 2026).** There will be no further releases, fixes or support. The last release still works and stays available on the [releases page](https://github.com/Flinterpop/MDBoss/releases), and the source stays here under the MIT licence for anyone who wants to carry it on. **Help ▸ Check for updates** will keep reporting that you are up to date. Everything below describes the app as it was at its last release.
 
 A local Markdown manager, editor, and GitHub-style viewer for Windows.
 
